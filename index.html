@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Attendance System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f4f6fb;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    h2 {
+      font-size: 16px;
+      text-align: center;
+      color: #555;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 15px 0 10px;
+    }
+
+    input[type="date"] {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 8px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f0f2ff;
+    }
+
+    select {
+      width: 100%;
+      padding: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .remark {
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 13px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-outline { background: #fff; border: 1px solid #9ca3af; color: #111; }
+    .btn-danger { background: #ef4444; color: #fff; }
+
+    .summary {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f9fafb;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 5px 15px;
+    }
+
+    .feature-section {
+      margin-top: 20px;
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+    }
+
+    #qr-reader {
+      width: 100%;
+      max-width: 350px;
+      margin-top: 10px;
+    }
+
+    .highlight-row {
+      animation: highlight 1s ease-out;
+      background-color: #dcfce7 !important;
+    }
+
+    @keyframes highlight {
+      from { background-color: #bbf7d0; }
+      to   { background-color: #ffffff; }
+    }
+
+    /* QR Generator Grid */
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .qr-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px;
+      border: 1px solid #e5e7eb;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .qr-card-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .qr-code-box {
+      display: inline-block;
+      padding: 4px;
+      background: #f9fafb;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .small-text {
+      font-size: 11px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Student Attendance System</h1>
+  <h2>BCA Class – Daily Attendance</h2>
+
+  <!-- Date & controls -->
+  <div class="top-bar">
+    <div>
+      <label>Date: </label>
+      <input type="date" id="attDate">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" id="markAllPresent">Mark All Present</button>
+    <button class="btn-secondary" id="markAllAbsent">Mark All Absent</button>
+    <button class="btn-outline" id="clearAll">Clear All</button>
+    <button class="btn-danger" id="saveAttendance">Save Attendance</button>
+  </div>
+
+  <!-- Attendance Table -->
+  <table id="attendanceTable">
+    <thead>
+    <tr>
+      <th>Roll No.</th>
+      <th>Name</th>
+      <th>Gender</th>
+      <th>Status</th>
+      <th>Remarks</th>
+    </tr>
+    </thead>
+    <tbody>
+      <!-- 10 students -->
+      <tr><td>1</td><td>Aarav Shah</td><td>Male</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>2</td><td>Priya Patel</td><td>Female</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>3</td><td>Rohan Verma</td><td>Male</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>4</td><td>Ananya Iyer</td><td>Female</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>5</td><td>Aditya Singh</td><td>Male</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>6</td><td>Kavya Nair</td><td>Female</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>7</td><td>Siddharth Gupta</td><td>Male</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>8</td><td>Meera Kulkarni</td><td>Female</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>9</td><td>Lakshay Yadav</td><td>Male</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+
+      <tr><td>10</td><td>Jhanvi Desai</td><td>Female</td>
+        <td><select class="status-select">
+          <option value="">-- Select --</option>
+          <option>Present</option><option>Absent</option><option>Late</option>
+          <option>Medical Leave</option><option>Half Day</option>
+          <option>Sports Day</option><option>College Function</option>
+        </select></td><td><input type="text" class="remark"></td></tr>
+    </tbody>
+  </table>
+
+  <!-- Summary -->
+  <div class="summary" id="summaryBox"></div>
+
+  <!-- QR Attendance -->
+  <div class="feature-section">
+    <h3>📷 QR Based Attendance</h3>
+    <p style="font-size: 13px;">
+      Scan QR with text like <b>ROLL-1</b>, <b>ROLL-2</b>, etc.  
+      When scanned, that student will be marked with the selected status.
+    </p>
+
+    Mark scanned student as:
+    <select id="qrStatusSelect">
+      <option>Present</option><option>Absent</option><option>Late</option>
+      <option>Medical Leave</option><option>Half Day</option>
+      <option>Sports Day</option><option>College Function</option>
+    </select>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="startQrScan">Start QR Scan</button>
+      <button class="btn-secondary" id="stopQrScan">Stop Scan</button>
+    </div>
+
+    <div id="qr-reader"></div>
+    <div id="qrLog" style="font-size:12px; margin-top:8px;"></div>
+  </div>
+
+  <!-- Roll Call -->
+  <div class="feature-section">
+    <h3>🔊 Roll Number Announcement</h3>
+    <p style="font-size: 13px;">
+      Uses browser text-to-speech. Works best in Chrome / Android Chrome.
+    </p>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="startRollCall">Start Roll Call</button>
+      <button class="btn-secondary" id="nextRollCall">Next Roll</button>
+      <button class="btn-outline" id="resetRollCall">Reset</button>
+    </div>
+
+    <div id="rollCallInfo" style="font-size:12px;"></div>
+  </div>
+
+  <!-- NEW: Student QR Generation Page/Section -->
+  <div class="feature-section">
+    <h3>🧾 Student QR Generation</h3>
+    <p style="font-size: 13px;">
+      Below QR codes are generated for each student.  
+      Data inside QR = <b>ROLL-x</b> (example: ROLL-1, ROLL-2, ...).  
+      You can print this section for ID cards or attendance slips.
+    </p>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="generateAllQrBtn">Generate All QR Codes</button>
+      <button class="btn-secondary" id="clearAllQrBtn">Clear All QR</button>
+    </div>
+
+    <div class="qr-grid">
+      <!-- Each card for one student -->
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 1 – Aarav Shah</div>
+        <div class="qr-code-box" id="qr-card-1"></div>
+        <div class="small-text">QR Data: ROLL-1</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 2 – Priya Patel</div>
+        <div class="qr-code-box" id="qr-card-2"></div>
+        <div class="small-text">QR Data: ROLL-2</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 3 – Rohan Verma</div>
+        <div class="qr-code-box" id="qr-card-3"></div>
+        <div class="small-text">QR Data: ROLL-3</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 4 – Ananya Iyer</div>
+        <div class="qr-code-box" id="qr-card-4"></div>
+        <div class="small-text">QR Data: ROLL-4</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 5 – Aditya Singh</div>
+        <div class="qr-code-box" id="qr-card-5"></div>
+        <div class="small-text">QR Data: ROLL-5</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 6 – Kavya Nair</div>
+        <div class="qr-code-box" id="qr-card-6"></div>
+        <div class="small-text">QR Data: ROLL-6</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 7 – Siddharth Gupta</div>
+        <div class="qr-code-box" id="qr-card-7"></div>
+        <div class="small-text">QR Data: ROLL-7</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 8 – Meera Kulkarni</div>
+        <div class="qr-code-box" id="qr-card-8"></div>
+        <div class="small-text">QR Data: ROLL-8</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 9 – Lakshay Yadav</div>
+        <div class="qr-code-box" id="qr-card-9"></div>
+        <div class="small-text">QR Data: ROLL-9</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-card-title">Roll 10 – Jhanvi Desai</div>
+        <div class="qr-code-box" id="qr-card-10"></div>
+        <div class="small-text">QR Data: ROLL-10</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Libraries -->
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+/* ---------------------
+   Date default = today
+---------------------- */
+const dateInput = document.getElementById("attDate");
+dateInput.value = new Date().toISOString().split("T")[0];
+
+/* ---------------------
+   Summary Calculation
+---------------------- */
+const statusSelects = document.querySelectorAll(".status-select");
+const summaryBox = document.getElementById("summaryBox");
+
+function updateSummary() {
+  const count = {
+    Present: 0, Absent: 0, Late: 0,
+    "Medical Leave": 0, "Half Day": 0,
+    "Sports Day": 0, "College Function": 0,
+    "Not Marked": 0
+  };
+
+  statusSelects.forEach(sel => {
+    let v = sel.value || "Not Marked";
+    if (!count[v]) count[v] = 0;
+    count[v]++;
+  });
+
+  summaryBox.innerHTML = `
+    <span><b>Present:</b> ${count.Present}</span>
+    <span><b>Absent:</b> ${count.Absent}</span>
+    <span><b>Late:</b> ${count.Late}</span>
+    <span><b>Medical Leave:</b> ${count["Medical Leave"]}</span>
+    <span><b>Half Day:</b> ${count["Half Day"]}</span>
+    <span><b>Sports Day:</b> ${count["Sports Day"]}</span>
+    <span><b>Function:</b> ${count["College Function"]}</span>
+    <span><b>Not Marked:</b> ${count["Not Marked"]}</span>
+  `;
+}
+statusSelects.forEach(s => s.addEventListener("change", updateSummary));
+updateSummary();
+
+/* ---------------------
+   Quick Buttons
+---------------------- */
+document.getElementById("markAllPresent").onclick = () => {
+  statusSelects.forEach(s => s.value = "Present");
+  updateSummary();
+};
+
+document.getElementById("markAllAbsent").onclick = () => {
+  statusSelects.forEach(s => s.value = "Absent");
+  updateSummary();
+};
+
+document.getElementById("clearAll").onclick = () => {
+  statusSelects.forEach(s => s.value = "");
+  document.querySelectorAll(".remark").forEach(r => r.value = "");
+  updateSummary();
+};
+
+document.getElementById("saveAttendance").onclick = () => {
+  const rows = document.querySelectorAll("#attendanceTable tbody tr");
+  const data = [];
+  rows.forEach(row => {
+    const roll = row.children[0].textContent.trim();
+    const name = row.children[1].textContent.trim();
+    const gender = row.children[2].textContent.trim();
+    const status = row.querySelector(".status-select").value || "Not Marked";
+    const remark = row.querySelector(".remark").value.trim();
+    data.push({ date: dateInput.value, roll, name, gender, status, remark });
+  });
+
+  console.clear();
+  console.log("Attendance Saved for Date:", dateInput.value);
+  console.table(data);
+  alert("Attendance data logged in browser console.\n(Open DevTools → Console to see.)");
+};
+
+/* ---------------------
+   QR Scan Attendance
+---------------------- */
+let qrScanner = null;
+const qrLog = document.getElementById("qrLog");
+const qrStatusSelect = document.getElementById("qrStatusSelect");
+const rows = document.querySelectorAll("#attendanceTable tbody tr");
+const rollMap = {};
+rows.forEach(r => rollMap[r.children[0].textContent.trim()] = r);
+
+document.getElementById("startQrScan").onclick = () => {
+  if (qrScanner) return;
+  qrScanner = new Html5Qrcode("qr-reader");
+
+  qrScanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 250 },
+    (decoded) => {
+      let text = decoded.trim();
+      if (text.toUpperCase().startsWith("ROLL-")) {
+        text = text.split("-")[1];
+      }
+      let roll = text;
+      let row = rollMap[roll];
+      if (!row) {
+        qrLog.innerHTML = "Scanned: " + decoded + " (No matching roll)";
+        return;
+      }
+      const sel = row.querySelector(".status-select");
+      sel.value = qrStatusSelect.value;
+      row.classList.add("highlight-row");
+      setTimeout(() => row.classList.remove("highlight-row"), 800);
+      qrLog.innerHTML = `Marked Roll ${roll} as <b>${qrStatusSelect.value}</b>`;
+      updateSummary();
+    }
+  ).then(() => {
+    qrLog.innerHTML = "QR scanning started. Point camera to QR code.";
+  }).catch(err => {
+    qrLog.innerHTML = "Error starting scanner: " + err;
+  });
+};
+
+document.getElementById("stopQrScan").onclick = () => {
+  if (!qrScanner) return;
+  qrScanner.stop().then(() => {
+    qrScanner.clear();
+    qrScanner = null;
+    qrLog.innerHTML = "QR scanning stopped.";
+  });
+};
+
+/* ---------------------
+   Roll Call (TTS)
+---------------------- */
+let index = 0;
+const rollCallInfo = document.getElementById("rollCallInfo");
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("Text-to-Speech not supported in this browser.");
+    return;
+  }
+  let u = new SpeechSynthesisUtterance(text);
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function callRoll() {
+  const row = rows[index];
+  const roll = row.children[0].textContent.trim();
+  const name = row.children[1].textContent.trim();
+  const msg = `Roll number ${roll}, ${name}`;
+  speak(msg);
+  rollCallInfo.textContent = "Calling: " + msg;
+}
+
+document.getElementById("startRollCall").onclick = () => {
+  index = 0;
+  callRoll();
+};
+
+document.getElementById("nextRollCall").onclick = () => {
+  if (index < rows.length - 1) {
+    index++;
+    callRoll();
+  } else {
+    speak("All rolls completed.");
+    rollCallInfo.textContent = "All rolls completed.";
+  }
+};
+
+document.getElementById("resetRollCall").onclick = () => {
+  index = 0;
+  rollCallInfo.textContent = "Roll call reset.";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+};
+
+/* ---------------------
+   Student QR Generation
+---------------------- */
+const studentList = [
+  { roll: 1, name: "Aarav Shah" },
+  { roll: 2, name: "Priya Patel" },
+  { roll: 3, name: "Rohan Verma" },
+  { roll: 4, name: "Ananya Iyer" },
+  { roll: 5, name: "Aditya Singh" },
+  { roll: 6, name: "Kavya Nair" },
+  { roll: 7, name: "Siddharth Gupta" },
+  { roll: 8, name: "Meera Kulkarni" },
+  { roll: 9, name: "Lakshay Yadav" },
+  { roll: 10, name: "Jhanvi Desai" }
+];
+
+function generateQrForStudent(roll) {
+  const box = document.getElementById("qr-card-" + roll);
+  if (!box) return;
+  box.innerHTML = ""; // clear old
+  const text = "ROLL-" + roll;
+  new QRCode(box, {
+    text: text,
+    width: 120,
+    height: 120
+  });
+}
+
+function generateAllQr() {
+  studentList.forEach(s => generateQrForStudent(s.roll));
+}
+
+function clearAllQr() {
+  studentList.forEach(s => {
+    const box = document.getElementById("qr-card-" + s.roll);
+    if (box) box.innerHTML = "";
+  });
+}
+
+document.getElementById("generateAllQrBtn").onclick = generateAllQr;
+document.getElementById("clearAllQrBtn").onclick = clearAllQr;
+
+// Optional: generate automatically when page loads
+generateAllQr();
+</script>
+
+</body>
+</html>
